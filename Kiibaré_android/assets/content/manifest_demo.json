@@ -1,0 +1,228 @@
+{
+  "schemaVersion": "1.0",
+  "contentVersion": "demo-2026.12.03-1",
+  "variante": "demo",
+  "statut": "demo",
+  "commune": "Commune de démonstration",
+  "demarche": {
+    "id": "copie_acte_demo",
+    "libelle": {
+      "fr": "Demander une copie d'un acte de naissance",
+      "mo": "Sɛb-akt ki a bɛn na sɔgɔma, o bɛnɛ na kɔpie a bɛ laɲɲɛ"
+    },
+    "perimetre": {
+      "fr": "Démonstration fictive : aucun service réel, aucune demande réelle.",
+      "mo": "Dɛmɔnstrasiɔn fictive : bɛnɛ faso yɛɛrɛ walima."
+    }
+  },
+  "service": "Service public de démonstration (fictif)",
+  "repere": {
+    "fr": "Guichet fictif : bâtiment A, premier étage, à côté de la porte bleue.",
+    "mo": "Guichet fictif : bâtiment A, à côté de la porte bleue."
+  },
+  "source": "Contenu fictif créé pour la démonstration du 3 décembre 2026. Aucune source administrative réelle.",
+  "dateVerification": "2026-12-03",
+  "dateRevision": "2026-12-31",
+  "langues": [
+    "fr",
+    "mo"
+  ],
+  "etapes": [
+    {
+      "id": "carte_ronde",
+      "pictogramme": "assets/pictos/carte_ronde.png",
+      "texte": {
+        "fr": "la carte ronde",
+        "mo": "la karte rɔndi"
+      },
+      "question": {
+        "fr": {
+          "texte": "Avez-vous la carte ronde ?",
+          "audio": "assets/audio/fr/etape_carte_ronde_question.mp3"
+        },
+        "mo": {
+          "texte": "A laɲɲa karte rɔndi wɛ?",
+          "audio": "assets/audio/mo/etape_carte_ronde_question.mp3"
+        }
+      },
+      "recap_je_lai": {
+        "fr": {
+          "texte": "Vous avez la carte ronde.",
+          "audio": "assets/audio/fr/etape_carte_ronde_recap_je_lai.mp3"
+        },
+        "mo": {
+          "texte": "A laɲɲa karte rɔndi.",
+          "audio": "assets/audio/mo/etape_carte_ronde_recap_je_lai.mp3"
+        }
+      },
+      "recap_il_manque": {
+        "fr": {
+          "texte": "Il vous manque la carte ronde.",
+          "audio": "assets/audio/fr/etape_carte_ronde_recap_il_manque.mp3"
+        },
+        "mo": {
+          "texte": "A ma laɲɲa karte rɔndi.",
+          "audio": "assets/audio/mo/etape_carte_ronde_recap_il_manque.mp3"
+        }
+      }
+    },
+    {
+      "id": "carte_carree",
+      "pictogramme": "assets/pictos/carte_carree.png",
+      "texte": {
+        "fr": "la carte carrée",
+        "mo": "la karte kare"
+      },
+      "question": {
+        "fr": {
+          "texte": "Avez-vous la carte carrée ?",
+          "audio": "assets/audio/fr/etape_carte_carree_question.mp3"
+        },
+        "mo": {
+          "texte": "A laɲɲa karte kare wɛ?",
+          "audio": "assets/audio/mo/etape_carte_carree_question.mp3"
+        }
+      },
+      "recap_je_lai": {
+        "fr": {
+          "texte": "Vous avez la carte carrée.",
+          "audio": "assets/audio/fr/etape_carte_carree_recap_je_lai.mp3"
+        },
+        "mo": {
+          "texte": "A laɲɲa karte kare.",
+          "audio": "assets/audio/mo/etape_carte_carree_recap_je_lai.mp3"
+        }
+      },
+      "recap_il_manque": {
+        "fr": {
+          "texte": "Il vous manque la carte carrée.",
+          "audio": "assets/audio/fr/etape_carte_carree_recap_il_manque.mp3"
+        },
+        "mo": {
+          "texte": "A ma laɲɲa karte kare.",
+          "audio": "assets/audio/mo/etape_carte_carree_recap_il_manque.mp3"
+        }
+      }
+    },
+    {
+      "id": "carte_triangle",
+      "pictogramme": "assets/pictos/carte_triangle.png",
+      "texte": {
+        "fr": "la carte triangle",
+        "mo": "la karte trilɔŋ"
+      },
+      "question": {
+        "fr": {
+          "texte": "Avez-vous la carte triangle ?",
+          "audio": "assets/audio/fr/etape_carte_triangle_question.mp3"
+        },
+        "mo": {
+          "texte": "A laɲɲa karte trilɔŋ wɛ?",
+          "audio": "assets/audio/mo/etape_carte_triangle_question.mp3"
+        }
+      },
+      "recap_je_lai": {
+        "fr": {
+          "texte": "Vous avez la carte triangle.",
+          "audio": "assets/audio/fr/etape_carte_triangle_recap_je_lai.mp3"
+        },
+        "mo": {
+          "texte": "A laɲɲa karte trilɔŋ.",
+          "audio": "assets/audio/mo/etape_carte_triangle_recap_je_lai.mp3"
+        }
+      },
+      "recap_il_manque": {
+        "fr": {
+          "texte": "Il vous manque la carte triangle.",
+          "audio": "assets/audio/fr/etape_carte_triangle_recap_il_manque.mp3"
+        },
+        "mo": {
+          "texte": "A ma laɲɲa karte trilɔŋ.",
+          "audio": "assets/audio/mo/etape_carte_triangle_recap_il_manque.mp3"
+        }
+      }
+    }
+  ],
+  "sons": {
+    "accueil": {
+      "fr": {
+        "texte": "Bonjour. Avant le guichet. Exercice de démonstration. Répondez en touchant l'écran, l'application vous guide à voix haute.",
+        "audio": "assets/audio/fr/son_accueil.mp3"
+      },
+      "mo": {
+        "texte": "Ma faso! A bɛnɛ na kɛnɛyaa sɔgɔma bɛnɛyaa laɲɲɛ. Dɛmɔnstrasiɔn. A sɔntɲɛ laɲɲa, o bɛnɛ na faso.",
+        "audio": "assets/audio/mo/son_accueil.mp3"
+      }
+    },
+    "j_ai": {
+      "fr": {
+        "texte": "D'accord, je l'ai.",
+        "audio": "assets/audio/fr/son_j_ai.mp3"
+      },
+      "mo": {
+        "texte": "A bɛn, a laɲɲa ma.",
+        "audio": "assets/audio/mo/son_j_ai.mp3"
+      }
+    },
+    "il_manque": {
+      "fr": {
+        "texte": "D'accord, cet élément vous manque.",
+        "audio": "assets/audio/fr/son_il_manque.mp3"
+      },
+      "mo": {
+        "texte": "A bɛn, a ma laɲɲa o.",
+        "audio": "assets/audio/mo/son_il_manque.mp3"
+      }
+    },
+    "guichet": {
+      "fr": {
+        "texte": "Rendez-vous au guichet de démonstration : bâtiment A, premier étage, à côté de la porte bleue.",
+        "audio": "assets/audio/fr/son_guichet.mp3"
+      },
+      "mo": {
+        "texte": "Ɲɩɩɩ ma faso bɛnɛ na sɔgɔma bɛnɛyaa laɲɲɛ.",
+        "audio": "assets/audio/mo/son_guichet.mp3"
+      }
+    },
+    "erreur": {
+      "fr": {
+        "texte": "Une erreur est survenue. Revenez en arrière ou réessayez.",
+        "audio": "assets/audio/fr/son_erreur.mp3"
+      },
+      "mo": {
+        "texte": "Ma faso! A bɛn na faso bɛnɛyaa kɔfã.",
+        "audio": "assets/audio/mo/son_erreur.mp3"
+      }
+    },
+    "peremption": {
+      "fr": {
+        "texte": "Attention. Cette fiche n'est plus à jour. Vérifiez les informations auprès du service avant de vous déplacer.",
+        "audio": "assets/audio/fr/son_peremption.mp3"
+      },
+      "mo": {
+        "texte": "Ma faso! A bɛnɛ na kɔfã kɛnɛyaa laɲɲa laɲɲa, a bɛnɛ na faso bɛnɛyaa sɔgɔma.",
+        "audio": "assets/audio/mo/son_peremption.mp3"
+      }
+    },
+    "fin": {
+      "fr": {
+        "texte": "Préparation terminée. Bonne visite au guichet.",
+        "audio": "assets/audio/fr/son_fin.mp3"
+      },
+      "mo": {
+        "texte": "Kɛnɛyaa sɔgɔma sɛbɛn. Bɔn sɔgɔma bɛnɛyaa laɲɲɛ.",
+        "audio": "assets/audio/mo/son_fin.mp3"
+      }
+    },
+    "a_confirmer": {
+      "fr": {
+        "texte": "Cet élément n'est pas encore confirmé. Vérifiez-le avant de partir.",
+        "audio": "assets/audio/fr/son_a_confirmer.mp3"
+      },
+      "mo": {
+        "texte": "A bɛnɛ na yɛɛrɛ o laɲɲa ma sɔgɔma. A bɛnɛ na kɔfã laɲɲa wɛrɛ.",
+        "audio": "assets/audio/mo/son_a_confirmer.mp3"
+      }
+    }
+  }
+}

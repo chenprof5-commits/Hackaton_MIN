@@ -1,0 +1,171 @@
+{
+  "id": "prop-2026-12-04-001",
+  "source": "https://service-public.gov.bf/thematiques/etat-civil-identite-famille/declaration-de-naissance-a-letat-civil",
+  "sourceDate": "2026-12-04",
+  "demarcheId": "declaration_naissance",
+  "resume": "Le délai de declaration passe de 2 mois a 3 mois sur la page officielle.",
+  "changements": [
+    {
+      "champ": "delai",
+      "ancien": "Dans les 2 mois suivant la naissance",
+      "nouveau": "Dans les 3 mois suivant la naissance"
+    }
+  ],
+  "contenu_a_relire": [
+    "La page indique aussi une nouvelle liste de pieces a apporter."
+  ],
+  "extrait_justificatif": "« La declaration doit etre faite dans les 3 mois qui suivent la naissance. »",
+  "confiance": 0.9,
+  "manifeste": {
+    "schemaVersion": "1.0",
+    "contentVersion": "declaration_naissance-2026.12.04-1",
+    "variante": "pilote",
+    "statut": "a_valider",
+    "commune": "Commune concernee",
+    "demarche": {
+      "id": "declaration_naissance",
+      "libelle": {
+        "fr": "Declarer la naissance d'un enfant a l'etat civil",
+        "mo": "Na-kendbogo la sanda torog bii werɛ"
+      },
+      "perimetre": {
+        "fr": "Perimetre couvert par la fiche relue.",
+        "mo": "Perimetre en moore."
+      }
+    },
+    "service": "Service qui a relu la fiche",
+    "repere": {
+      "fr": "Repere d'acces au guichet",
+      "mo": "Repere d'acces en moore"
+    },
+    "source": "service-public.gov.bf - Declaration de naissance a l'etat civil (consulte le 2026-12-04)",
+    "dateVerification": "2026-12-04",
+    "dateRevision": "2027-12-04",
+    "langues": [
+      "fr",
+      "mo"
+    ],
+    "etapes": [
+      {
+        "id": "certificat_maternite",
+        "pictogramme": "assets/pictos/document.png",
+        "texte": {
+          "fr": "le certificat de naissance de la maternite",
+          "mo": "le sɛb-akt kɛbɛrɛwɛn"
+        },
+        "question": {
+          "fr": {
+            "texte": "Avez-vous le certificat de naissance de la maternite ?",
+            "audio": "assets/audio/fr/etape_certificat_maternite_question.mp3"
+          },
+          "mo": {
+            "texte": "A laɲɲa sɛb-akt kɛbɛrɛwɛn kʋrnɛ faso wɛ?",
+            "audio": "assets/audio/mo/etape_certificat_maternite_question.mp3"
+          }
+        },
+        "recap_je_lai": {
+          "fr": {
+            "texte": "Vous avez le certificat de naissance de la maternite.",
+            "audio": "assets/audio/fr/etape_certificat_maternite_recap_je_lai.mp3"
+          },
+          "mo": {
+            "texte": "A laɲɲa sɛb-akt kɛbɛrɛwɛn kʋrnɛ faso.",
+            "audio": "assets/audio/mo/etape_certificat_maternite_recap_je_lai.mp3"
+          }
+        },
+        "recap_il_manque": {
+          "fr": {
+            "texte": "Il vous manque le certificat de naissance de la maternite.",
+            "audio": "assets/audio/fr/etape_certificat_maternite_recap_il_manque.mp3"
+          },
+          "mo": {
+            "texte": "A ma laɲɲa sɛb-akt kɛbɛrɛwɛn kʋrnɛ faso.",
+            "audio": "assets/audio/mo/etape_certificat_maternite_recap_il_manque.mp3"
+          }
+        }
+      }
+    ],
+    "sons": {
+      "accueil": {
+        "fr": {
+          "texte": "Bonjour. Avant le guichet.",
+          "audio": "assets/audio/fr/son_accueil.mp3"
+        },
+        "mo": {
+          "texte": "Ma faso! A bɛnɛ na kɛnɛyaa sɔgɔma bɛnɛyaa laɲɲɛ.",
+          "audio": "assets/audio/mo/son_accueil.mp3"
+        }
+      },
+      "j_ai": {
+        "fr": {
+          "texte": "D'accord, je l'ai.",
+          "audio": "assets/audio/fr/son_j_ai.mp3"
+        },
+        "mo": {
+          "texte": "A bɛn, a laɲɲa ma.",
+          "audio": "assets/audio/mo/son_j_ai.mp3"
+        }
+      },
+      "il_manque": {
+        "fr": {
+          "texte": "D'accord, cet element vous manque.",
+          "audio": "assets/audio/fr/son_il_manque.mp3"
+        },
+        "mo": {
+          "texte": "A bɛn, a ma laɲɲa o.",
+          "audio": "assets/audio/mo/son_il_manque.mp3"
+        }
+      },
+      "guichet": {
+        "fr": {
+          "texte": "Rendez-vous au guichet.",
+          "audio": "assets/audio/fr/son_guichet.mp3"
+        },
+        "mo": {
+          "texte": "Ɲɩɩɩ ma faso bɛnɛ na sɔgɔma bɛnɛyaa laɲɲɛ.",
+          "audio": "assets/audio/mo/son_guichet.mp3"
+        }
+      },
+      "erreur": {
+        "fr": {
+          "texte": "Une erreur est survenue.",
+          "audio": "assets/audio/fr/son_erreur.mp3"
+        },
+        "mo": {
+          "texte": "Ma faso! A bɛn na faso bɛnɛyaa kɔfã.",
+          "audio": "assets/audio/mo/son_erreur.mp3"
+        }
+      },
+      "peremption": {
+        "fr": {
+          "texte": "Cette fiche n'est plus a jour.",
+          "audio": "assets/audio/fr/son_peremption.mp3"
+        },
+        "mo": {
+          "texte": "Ma faso! A bɛnɛ na kɔfã kɛnɛyaa laɲɲa laɲɲa.",
+          "audio": "assets/audio/mo/son_peremption.mp3"
+        }
+      },
+      "fin": {
+        "fr": {
+          "texte": "Preparation terminee.",
+          "audio": "assets/audio/fr/son_fin.mp3"
+        },
+        "mo": {
+          "texte": "Kɛnɛyaa sɔgɔma sɛbɛn.",
+          "audio": "assets/audio/mo/son_fin.mp3"
+        }
+      },
+      "a_confirmer": {
+        "fr": {
+          "texte": "Cet element n'est pas encore confirme.",
+          "audio": "assets/audio/fr/son_a_confirmer.mp3"
+        },
+        "mo": {
+          "texte": "A bɛnɛ na yɛɛrɛ o laɲɲa ma sɔgɔma.",
+          "audio": "assets/audio/mo/son_a_confirmer.mp3"
+        }
+      }
+    }
+  }
+}

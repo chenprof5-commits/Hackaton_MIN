@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "1.0",
+  "contentVersion": "pilote-a-complir-1",
+  "variante": "pilote",
+  "statut": "a_valider",
+  "commune": "<commune à confirmer par Alpha>",
+  "demarche": {
+    "id": "<identifiant stable de la démarche>",
+    "libelle": {
+      "fr": "<libellé de la démarche, validé par le service>",
+      "mo": "<libellé en mooré, à faire valider par un locuteur>"
+    },
+    "perimetre": {
+      "fr": "<périmètre exact couvert par cette fiche>",
+      "mo": "<périmètre en mooré>"
+    }
+  },
+  "service": "<nom du service responsable de la lecture de la fiche>",
+  "repere": {
+    "fr": "<repère d'accès au guichet : bâtiment, étage, repère visuel>",
+    "mo": "<repère d'accès en mooré>"
+  },
+  "source": "<référence administrative : portail, circulaire, date de publication>",
+  "dateVerification": "<AAAA-MM-JJ>",
+  "dateRevision": "<AAAA-MM-JJ>",
+  "langues": [
+    "fr",
+    "mo"
+  ],
+  "etapes": [
+    {
+      "id": "<identifiant stable de l'élément 1>",
+      "pictogramme": "assets/pictos/<pictogramme de l'élément 1>",
+      "texte": {
+        "fr": "<nom de la pièce, dans le libellé validé>",
+        "mo": "<nom de la pièce en mooré>"
+      },
+      "question": {
+        "fr": {
+          "texte": "<question posée à l'usager, dans la langue affichée>",
+          "audio": "assets/audio/fr/etape_<identifiant stable de l'élément 1>_question.mp3"
+        },
+        "mo": {
+          "texte": "<question en mooré>",
+          "audio": "assets/audio/mo/etape_<identifiant stable de l'élément 1>_question.mp3"
+        }
+      },
+      "recap_je_lai": {
+        "fr": {
+          "texte": "<phrase lue quand l'usager a la pièce>",
+          "audio": "assets/audio/fr/etape_<identifiant stable de l'élément 1>_recap_je_lai.mp3"
+        },
+        "mo": {
+          "texte": "<phrase en mooré>",
+          "audio": "assets/audio/mo/etape_<identifiant stable de l'élément 1>_recap_je_lai.mp3"
+        }
+      },
+      "recap_il_manque": {
+        "fr": {
+          "texte": "<phrase lue quand la pièce manque>",
+          "audio": "assets/audio/fr/etape_<identifiant stable de l'élément 1>_recap_il_manque.mp3"
+        },
+        "mo": {
+          "texte": "<phrase en mooré>",
+          "audio": "assets/audio/mo/etape_<identifiant stable de l'élément 1>_recap_il_manque.mp3"
+        }
+      }
+    }
+  ],
+  "sons": {
+    "accueil": {
+      "fr": {
+        "texte": "<accueil en français>",
+        "audio": "assets/audio/fr/son_accueil.mp3"
+      },
+      "mo": {
+        "texte": "<accueil en mooré>",
+        "audio": "assets/audio/mo/son_accueil.mp3"
+      }
+    },
+    "j_ai": {
+      "fr": {
+        "texte": "<réponse « je l'ai »>",
+        "audio": "assets/audio/fr/son_j_ai.mp3"
+      },
+      "mo": {
+        "texte": "<mooré>",
+        "audio": "assets/audio/mo/son_j_ai.mp3"
+      }
+    },
+    "il_manque": {
+      "fr": {
+        "texte": "<réponse « il me manque »>",
+        "audio": "assets/audio/fr/son_il_manque.mp3"
+      },
+      "mo": {
+        "texte": "<mooré>",
+        "audio": "assets/audio/mo/son_il_manque.mp3"
+      }
+    },
+    "guichet": {
+      "fr": {
+        "texte": "<repère du guichet, en français>",
+        "audio": "assets/audio/fr/son_guichet.mp3"
+      },
+      "mo": {
+        "texte": "<mooré>",
+        "audio": "assets/audio/mo/son_guichet.mp3"
+      }
+    },
+    "erreur": {
+      "fr": {
+        "texte": "<message d'erreur>",
+        "audio": "assets/audio/fr/son_erreur.mp3"
+      },
+      "mo": {
+        "texte": "<mooré>",
+        "audio": "assets/audio/mo/son_erreur.mp3"
+      }
+    },
+    "peremption": {
+      "fr": {
+        "texte": "<avertissement de fiche périmée>",
+        "audio": "assets/audio/fr/son_peremption.mp3"
+      },
+      "mo": {
+        "texte": "<mooré>",
+        "audio": "assets/audio/mo/son_peremption.mp3"
+      }
+    },
+    "fin": {
+      "fr": {
+        "texte": "<message de fin>",
+        "audio": "assets/audio/fr/son_fin.mp3"
+      },
+      "mo": {
+        "texte": "<mooré>",
+        "audio": "assets/audio/mo/son_fin.mp3"
+      }
+    },
+    "a_confirmer": {
+      "fr": {
+        "texte": "<message élément non confirmé>",
+        "audio": "assets/audio/fr/son_a_confirmer.mp3"
+      },
+      "mo": {
+        "texte": "<mooré>",
+        "audio": "assets/audio/mo/son_a_confirmer.mp3"
+      }
+    }
+  }
+}
