@@ -1,0 +1,32 @@
+# Faso Relais — fichiers a ne pas versionner
+
+# La cle API BurkimbIA est ici. Ne JAMAIS versionner ce fichier.
+.env
+
+# Environnement Python local (contient torch, transformers : plusieurs Go)
+.venv/
+venv/
+
+# Caches Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Configuration PyCharm / IDE (chemins propres a la machine)
+.idea/
+.vscode/
+
+# Vocaux recus pendant les essais du serveur (moniteur de la boite de reception)
+boite/
+
+# Reponses vocales generees a la volee par le serveur
+reponses/wa_*.wav
+
+# Cache de transcription du banc d'evaluation (regenerable)
+cache_transcriptions.json
+
+# Systeme
+Thumbs.db
+desktop.ini
+.DS_Store

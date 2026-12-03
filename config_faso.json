@@ -1,0 +1,120 @@
+{
+  "_aide": [
+    "Fichier de configuration de Faso Relais, a modifier SANS toucher au code.",
+    "",
+    "Chaque demarche a :",
+    "  mots_cles_fr   : formulations francaises relevees (mot-cle = ce que dit la personne)",
+    "  mots_cles_mos  : formulations en moore relevees chez des locuteurs",
+    "  reponse_fr     : la reponse en francais (texte et voix)",
+    "  reponse_moore  : la reponse en moore (texte et voix)",
+    "  clarification  : la question posee quand le systeme n'est pas sur",
+    "",
+    "Les mots_cles vides signifient 'pas encore releves' : le systeme dira alors",
+    "'incertain' et posera une question de clarification. C'est un comportement",
+    "honnete, pas une panne.",
+    "",
+    "LANGUES ET MODELES (verifie le 3 decembre 2026) :",
+    "  Francais : l'API BurkimbIA ne lit pas le francais (elle le transcrit en charabia",
+    "  moore). On utilise donc en local : openai/whisper-small pour la transcription",
+    "  et facebook/mms-tts-fra pour la synthese vocale. Les deux sont en cache.",
+    "  Moore : l'API est la source de reference (bia-transcription-v2, bia-tts-v1),",
+    "  avec un repli local (Rekin226/whisper-small-moore-v0, facebook/mms-tts-mos).",
+    "",
+    "SOURCES DES FICHES (consultees le 3 decembre 2026, a jour) :",
+    "  - Declaration : service-public.gov.bf/thematiques/etat-civil-identite-famille/",
+    "    declaration-de-naissance-a-letat-civil (delai 2 mois, gratuit, seance tenante)",
+    "  - Extrait/copie : service-public.gov.bf/thematiques/etat-civil-identite-famille/",
+    "    demande-detablissement-dextrait-dacte-de-naissance (cout variable, 3 a 14 j)",
+    "  - Portail DGMEC : services-etatcivil.gov.bf/aide",
+    "Les formulations en moore restent a valider par un locuteur."
+  ],
+  "seuil": 0.8,
+  "marge": 0.1,
+  "langue_defaut": "fr",
+  "intentions": {
+    "declaration": {
+      "libelle_fr": "Declarer la naissance d'un enfant",
+      "mots_cles_fr": [
+        "declarer",
+        "declaration",
+        "declarer la naissance",
+        "faire declarer",
+        "enregistrer sa naissance",
+        "faire enregistrer",
+        "enregistrement de naissance"
+      ],
+      "mots_cles_mos": [
+        "na-kẽndbogo",
+        "na kẽndbogo",
+        "kẽndbogo",
+        "torog",
+        "sãanda torog",
+        "na-kẽn"
+      ],
+      "reponse_fr": "La declaration de naissance est obligatoire et gratuite. Elle doit etre faite dans les 2 mois qui suivent la naissance, au centre d'etat civil de la commune. Pieces a apporter : le certificat de naissance delivre par la maternite, les CNIB des parents, le livret de famille s'il existe, et la piece d'identite du declarant s'il n'est pas l'un des parents.",
+      "reponse_moore": "Ma faso! Na-kẽndbogo la sãanda yɛɛrɛ bii wɛrɛ. Yɛɛrɛ laɲɲɛ bilii niɲɲa kɩm paama: sɛb-akt kɛbɛrɛwɛn kʋrnɛ faso, CNIB nɔ nɲɔn bɛɛrɛ laɲɲɛ. A bɛn na faso bɛnɛ na kɛnɛyaa sɔgɔma.",
+      "clarification": "Souhaitez-vous declarer la naissance d'un enfant, ou obtenir la copie d'un acte de naissance deja enregistre ?",
+      "source": "service-public.gov.bf - Declaration de naissance a l'etat civil",
+      "delai": "Dans les 2 mois suivant la naissance",
+      "cout": "Gratuit",
+      "pieces": [
+        "Certificat de naissance delivre par la maternite",
+        "CNIB des parents",
+        "Livret de famille (si existant)",
+        "Piece d'identite du declarant (si different des parents)"
+      ],
+      "ou": "Centre d'etat civil de la commune d'enregistrement. En ligne : services-etatcivil.gov.bf",
+      "reponse_courte_fr": "La declaration de naissance est gratuite et doit etre faite dans les deux mois. Apportez le certificat de la maternite et les CNIB des parents.",
+      "reponse_courte_mos": "Na-kẽndbogo la sãanda a bɛn na kɛnɛyaa sɔgɔma. Biɛɛrɛ laɲɲɛ bilii niɲɲa kɩm paama: sɛb-akt kɛbɛrɛwɛn kʋrnɛ faso, CNIB nɔ nɲɔn bɛɛrɛ laɲɲɛ."
+    },
+    "copie": {
+      "libelle_fr": "Obtenir la copie d'un acte deja enregistre",
+      "mots_cles_fr": [
+        "copie",
+        "extrait",
+        "duplicata",
+        "obtenir une copie",
+        "demander une copie",
+        "copier"
+      ],
+      "mots_cles_mos": [
+        "kɔp",
+        "kɔpie",
+        "kɔp ye",
+        "sɛb-akt",
+        "sɛb akt",
+        "sɛbakt"
+      ],
+      "reponse_fr": "Pour obtenir une copie d'un acte de naissance deja enregistre, deposez une demande au centre d'etat civil de la commune ou l'acte a ete enregistre, ou en ligne sur services-etatcivil.gov.bf. Pieces a fournir : une demande timbree, une photocopie legalisee de la piece d'identite (CNIB ou passeport), et si possible une copie de l'acte. Cout variable, delai de 3 a 14 jours ouvrables.",
+      "reponse_moore": "Ma faso! Sɛb-akt ki wɛra ki a ben na sɔgɔma, o bɛnɛ na kɔpie a bɛ laɲɲɛ. Biɛɛrɛ laɲɲɛ bilii niɲɲa kɩm paama: sɛb-akt la numɛro, la komɔn, nɲɔn CNIB.",
+      "clarification": "Souhaitez-vous declarer la naissance d'un enfant, ou obtenir la copie d'un acte de naissance deja enregistre ?",
+      "source": "service-public.gov.bf - Demande d'etablissement d'extrait d'acte de naissance ; DGMEC",
+      "delai": "3 a 14 jours ouvrables",
+      "cout": "Variable (frais de quittance ou de timbre fiscal)",
+      "pieces": [
+        "Une demande timbrée adressee a l'autorite competente",
+        "Photocopie legalisee de la piece d'identite (CNIB ou passeport)",
+        "Copie de l'acte (facultative) si on l'a",
+        "Numero de l'acte et commune d'enregistrement"
+      ],
+      "ou": "Centre d'etat civil de la commune d'enregistrement. En ligne : services-etatcivil.gov.bf",
+      "reponse_courte_fr": "Pour une copie d'acte, deposez votre demande au centre d'etat civil de la commune, avec une demande timbree et une photocopie de la CNIB. Delai de trois a quatorze jours.",
+      "reponse_courte_mos": "Sɛb-akt ki a ben na sɔgɔma, o bɛnɛ na kɔpie a bɛ laɲɲɛ. Biɛɛrɛ laɲɲɛ bilii niɲɲa kɩm paama: sɛb-akt la numɛro, la komɔn, nɲɔn CNIB."
+    }
+  },
+  "reponse_inconnue": {
+    "reponse_fr": "Je n'ai pas bien compris la demande. Pourriez-vous preciser si vous voulez declarer une naissance ou obtenir la copie d'un acte deja enregistre ?",
+    "reponse_moore": "Ma faso, sɔntɲɛ nɲɲa ma sɔɲɲa. Yɛɛrɛ laɲɲɛ bilii niɲɲa kɩm paama: na-kẽndbogo wɛ te na kɔp ye sɛb-akt?",
+    "reponse_courte_fr": "Je n'ai pas bien compris. Souhaitez-vous declarer une naissance ou obtenir une copie d'acte ?",
+    "reponse_courte_mos": "Ma faso, sɔntɲɛ nɲɲa ma sɔɲɲa. Na-kẽndbogo wɛ te na kɔp ye sɛb-akt?"
+  },
+  "audio": {
+    "duree_max_s": 30,
+    "modele_asr_api": "bia-transcription-v2",
+    "modele_tts_api": "bia-tts-v1",
+    "modele_asr_fr": "openai/whisper-small",
+    "modele_tts_fr": "facebook/mms-tts-fra",
+    "modele_asr_mos": "Rekin226/whisper-small-moore-v0",
+    "modele_tts_mos": "facebook/mms-tts-mos"
+  }
+}
