@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 
 import '../core/audio_service.dart';
 import '../core/contenu.dart';
+import '../core/mode_test.dart';
+import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/composants.dart';
 

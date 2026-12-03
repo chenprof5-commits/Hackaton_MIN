@@ -34,6 +34,7 @@ class _AppState extends State<App> {
       builder: (context, instantane) {
         if (instantane.connectionState != ConnectionState.done) {
           return MaterialApp(
+            key: const ValueKey('app-loading'),
             theme: themeApplication(),
             home: const Scaffold(
               body: Center(child: CircularProgressIndicator()),
@@ -42,6 +43,7 @@ class _AppState extends State<App> {
         }
         if (instantane.hasError) {
           return MaterialApp(
+            key: const ValueKey('app-error'),
             theme: themeApplication(),
             home: EcranProblemes(
               problemes: ['Contenu illisible : ${instantane.error}'],
@@ -54,12 +56,14 @@ class _AppState extends State<App> {
         if (problemes.isNotEmpty) {
           // Une application mal packee ne demarre pas : on dit pourquoi.
           return MaterialApp(
+            key: const ValueKey('app-invalid'),
             theme: themeApplication(),
             home: EcranProblemes(problemes: problemes),
           );
         }
 
         return MaterialApp(
+          key: const ValueKey('app-loaded'),
           title: 'Avant le guichet',
           debugShowCheckedModeBanner: false,
           theme: themeApplication(),

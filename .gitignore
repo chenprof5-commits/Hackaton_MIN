@@ -26,6 +26,9 @@ reponses/wa_*.wav
 # Cache de transcription du banc d'evaluation (regenerable)
 cache_transcriptions.json
 
+# Propositions generees dynamiquement lors des essais back-end
+backend/propositions/
+
 # Systeme
 Thumbs.db
 desktop.ini

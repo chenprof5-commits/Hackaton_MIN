@@ -1,0 +1,516 @@
+{
+  "name": "Veille infos Burkina - ministères, Facebook, WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 3
+            }
+          ]
+        }
+      },
+      "id": "2f7975a8-b020-4878-819b-b4f01974714c",
+      "name": "Toutes les 3 heures",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "eb2deda9-a593-4ab8-bbd6-276942d29fa9",
+      "name": "Lancer maintenant (test)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== LISTE DES SOURCES (modifiable) =====\n// type \"wp\"   : site WordPress -> on essaie l'API JSON, sinon repli automatique sur le HTML\n// type \"html\" : on extrait les liens d'articles de la page\n// verifier:true = adresse issue de documents anciens, à confirmer dans un navigateur\nconst WP = (base, n = 30) => `${base}/wp-json/wp/v2/posts?per_page=${n}&_fields=title,link,date,excerpt`;\nconst sources = [\n  // --- Portail du Gouvernement (agrège les actualités de TOUS les ministères) ---\n  { nom: 'SIG - Articles (tous ministères)', ministere: 'Gouvernement', type: 'wp',  url: WP('https://gouvernement.gov.bf', 50) },\n  { nom: 'SIG - Actualités des départements ministériels', ministere: 'Gouvernement', type: 'html', url: 'https://gouvernement.gov.bf/category/actualites/departements_ministeriels_actualites/' },\n  { nom: 'SIG - Conseils des ministres', ministere: 'Gouvernement', type: 'html', url: 'https://gouvernement.gov.bf/conseil-des-ministres/', domaine: 'administration' },\n  { nom: 'SIG - Communiqués', ministere: 'Gouvernement', type: 'html', url: 'https://gouvernement.gov.bf/communiques/', domaine: 'administration' },\n  { nom: 'Présidence du Faso', ministere: 'Présidence', type: 'html', url: 'https://www.presidencedufaso.bf/' },\n\n  // --- Sites de ministères et services (adresses vues en 2025-2026) ---\n  { nom: 'Ministère de la Santé', ministere: 'Santé', type: 'html', url: 'https://www.sante.gov.bf/', domaine: 'sante' },\n  { nom: 'Ministère de la Justice', ministere: 'Justice', type: 'html', url: 'https://justice.gov.bf/', domaine: 'justice' },\n  { nom: 'Ministère de l\\'Économie et des Finances', ministere: 'Économie et Finances', type: 'html', url: 'https://www.finances.gov.bf/', domaine: 'economie' },\n  { nom: 'Marchés publics (DGCMEF)', ministere: 'Économie et Finances', type: 'html', url: 'https://dgcmef.gov.bf/', domaine: 'economie' },\n  { nom: 'Journal officiel (JOBF)', ministere: 'Gouvernement', type: 'html', url: 'https://www.jobf.gov.bf/', domaine: 'administration' },\n\n  // --- Services publics et démarches ---\n  { nom: 'Portail Service Public (démarches)', ministere: 'Gouvernement', type: 'html', url: 'https://www.service-public.gov.bf/', domaine: 'administration', canal: 'service' },\n  { nom: 'Service Public - État civil et Famille', ministere: 'Administration', type: 'html', url: 'https://www.service-public.gov.bf/thematiques/etat-civil-identite-famille', domaine: 'administration', canal: 'service' },\n  { nom: 'DGMEC - État civil en ligne', ministere: 'Administration', type: 'html', url: 'https://services-etatcivil.gov.bf/aide', domaine: 'administration', canal: 'service' },\n\n  // --- Enseignement supérieur ---\n  { nom: 'MESRI - Enseignement supérieur', ministere: 'Enseignement supérieur', type: 'html', url: 'https://www.mesrsi.gov.bf/', domaine: 'education', canal: 'enseignement' },\n  { nom: 'Campus Faso (candidatures universités publiques)', ministere: 'Enseignement supérieur', type: 'html', url: 'https://campusfaso.bf/', domaine: 'education', canal: 'enseignement' },\n  { nom: 'Université Nazi Boni (Bobo-Dioulasso)', ministere: 'Enseignement supérieur', type: 'html', url: 'https://www.univ-bobo.gov.bf/accueil', domaine: 'education', canal: 'enseignement' },\n  { nom: 'Université Joseph Ki-Zerbo (Ouagadougou)', ministere: 'Enseignement supérieur', type: 'html', url: 'https://www.ujkz.bf/', domaine: 'education', canal: 'enseignement', verifier: true },\n\n  // --- Adresses à confirmer (sources anciennes) : laissez-les, elles sont ignorées si le site ne répond pas ---\n  { nom: 'Ministère de l\\'Éducation', ministere: 'Éducation', type: 'html', url: 'https://www.education.gov.bf/', domaine: 'education', verifier: true },\n  { nom: 'Ministère du Commerce (MICA)', ministere: 'Commerce', type: 'html', url: 'https://www.mica.gov.bf/', domaine: 'economie', verifier: true },\n  { nom: 'Ministère des Mines et de l\\'Énergie', ministere: 'Mines et Énergie', type: 'html', url: 'https://www.mines.gov.bf/', domaine: 'energie_mines', verifier: true },\n];\nreturn sources.map(s => ({ json: s }));\n"
+      },
+      "id": "33f00331-bfce-4045-b359-e3d4389c5945",
+      "name": "Sources",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (compatible; VeilleInfosBF/1.0)"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "fr"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 8000,
+          "allowUnauthorizedCerts": true,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "02852ee2-f016-4042-ba16-00fbaa22658f",
+      "name": "Télécharger les pages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Transforme chaque réponse HTTP en articles normalisés {source, ministere, titre, texte, url, date}\nconst now = new Date().toISOString();\nconst stripHtml = (s = '') => String(s)\n  .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ').replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/g, ' ').replace(/&#8217;|&rsquo;/g, '’').replace(/&#8211;|&ndash;/g, '–')\n  .replace(/&#8230;|&hellip;/g, '…').replace(/&quot;/g, '\"').replace(/&#0?39;/g, \"'\")\n  .replace(/&#(\\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&')\n  .replace(/\\s+/g, ' ').trim();\n\nfunction getOriginHost(u) {\n  const m = String(u).match(/^(https?:)\\/\\/([^\\/?#]+)/i);\n  if (!m) return { origin: '', host: '' };\n  return { origin: m[1] + '//' + m[2], host: m[2].toLowerCase().replace(/^www\\./, '').split(':')[0] };\n}\n\nfunction resolveUrl(href, base) {\n  const h = String(href || '').trim();\n  if (!h || /^(mailto|tel|javascript):/i.test(h)) return '';\n  if (/^https?:\\/\\//i.test(h)) return h;\n  const { origin } = getOriginHost(base);\n  if (!origin) return '';\n  if (h.startsWith('//')) return 'https:' + h;\n  if (h.startsWith('/')) return origin + h;\n  const dir = base.replace(/[?#].*$/, '').replace(/\\/[^\\/]*$/, '/');\n  return dir + h;\n}\n\nfunction parseHtml(body, srcUrl) {\n  if (/Site en maintenance/i.test(body)) return [];\n  const baseInfo = getOriginHost(srcUrl);\n  const seen = new Set(); const res = [];\n  const re = /<a\\s[^>]*?href=[\"']([^\"'#]+)[\"'][^>]*>([\\s\\S]*?)<\\/a>/gi;\n  let m;\n  while ((m = re.exec(body)) && res.length < 30) {\n    const titre = stripHtml(m[2]);\n    if (titre.length < 25 || titre.length > 250) continue;\n    if (/^https?:\\/\\//i.test(titre)) continue;\n    const url = resolveUrl(m[1], srcUrl);\n    if (!url) continue;\n    const targetInfo = getOriginHost(url);\n    if (targetInfo.host !== baseInfo.host) continue;\n    if (seen.has(url)) continue; seen.add(url);\n    res.push({ titre, texte: titre, url, date: now });\n  }\n  return res;\n}\n\nfunction parseWp(body, srcUrl) {\n  try {\n    const arr = JSON.parse(body);\n    if (Array.isArray(arr)) {\n      return arr.map(p => {\n        const d = p.date ? new Date(p.date) : null;\n        return {\n          titre: stripHtml(p.title && p.title.rendered), texte: stripHtml(p.excerpt && p.excerpt.rendered).slice(0, 600),\n          url: p.link, date: d && !isNaN(d) ? d.toISOString() : now,\n        };\n      }).filter(x => x.titre && x.url);\n    }\n  } catch (e) { /* pas du JSON : on retombe sur le HTML */ }\n  const { origin } = getOriginHost(srcUrl);\n  return parseHtml(body, (origin || srcUrl) + '/');\n}\n\nconst out = [];\nconst items = $input.all();\nconst allSources = $('Sources').all();\nitems.forEach((it, i) => {\n  const body = it.json && it.json.data;\n  if (typeof body !== 'string' || body.length < 50) return;\n  const idx = (it.pairedItem && typeof it.pairedItem.item === 'number') ? it.pairedItem.item : i;\n  const srcObj = allSources[idx] || allSources[i];\n  if (!srcObj || !srcObj.json) return;\n  const src = srcObj.json;\n  let rows = [];\n  try { rows = src.type === 'wp' ? parseWp(body, src.url) : parseHtml(body, src.url); } catch (e) { return; }\n  rows.forEach(r => out.push({ json: { canal: src.canal || 'site', source: src.nom, ministere: src.ministere, domaine_source: src.domaine || null, ...r } }));\n});\nreturn out;\n"
+      },
+      "id": "c00e5fcf-6c92-4cc8-a24a-f07a17119bb3",
+      "name": "Normaliser les articles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/apify~facebook-groups-scraper/run-sync-get-dataset-items?token=VOTRE_TOKEN_APIFY",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"startUrls\":[{\"url\":\"https://www.facebook.com/groups/NOM_DU_GROUPE_1\"},{\"url\":\"https://www.facebook.com/groups/NOM_DU_GROUPE_2\"}],\"resultsLimit\":20}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "1a45f545-005e-4c3a-b9c8-0bf9c5c0b274",
+      "name": "Groupes Facebook (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        460
+      ],
+      "disabled": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Résultats Apify (groupes Facebook publics) -> format commun. On ne garde AUCUN nom d'auteur.\nconst out = [];\nfor (const it of $input.all()) {\n  const j = it.json || {};\n  const texte = String(j.text || j.postText || j.message || '').replace(/\\s+/g, ' ').trim();\n  if (texte.length < 30) continue;                           // ignore salutations, \"merci\", etc.\n  const d = new Date(j.time || j.timestamp || j.date || Date.now());\n  out.push({ json: {\n    canal: 'facebook', source: 'Facebook - ' + (j.groupTitle || 'groupe public'), ministere: 'Communauté',\n    titre: texte.slice(0, 120), texte, url: j.url || j.postUrl || j.facebookUrl || '',\n    date: isNaN(d) ? new Date().toISOString() : d.toISOString(),\n  } });\n}\nreturn out;\n"
+      },
+      "id": "27dd9a0f-0c4f-400e-b081-f063ec2ba480",
+      "name": "Normaliser Facebook",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-entrant",
+        "options": {}
+      },
+      "id": "346a9fc1-1127-4977-b0dc-abb284f11c5e",
+      "name": "Webhook WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        700
+      ],
+      "webhookId": "886f2c15-8466-4efd-9eff-2b69aeb51dd8"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Webhook WAHA / Evolution API (messages WhatsApp de groupes) -> format commun.\n// Respect de la vie privée : on ne conserve NI le numéro NI le nom de l'auteur.\nconst b = $json.body || $json;\nconst p = b.payload || b.data || b;\nconst chatId = String(p.from || p.chatId || (p.key && p.key.remoteJid) || '');\nif (!chatId.endsWith('@g.us')) return [];                    // uniquement les groupes\nif (p.fromMe) return [];\nconst texte = String(p.body || p.text || (p.message && (p.message.conversation || (p.message.extendedTextMessage && p.message.extendedTextMessage.text))) || '').replace(/\\s+/g, ' ').trim();\nif (texte.length < 30) return [];                            // salutations, émojis, \"ok\", etc.\nconst ts = Number(p.timestamp || p.messageTimestamp || 0);\nconst d = ts ? new Date(ts * (ts < 1e12 ? 1000 : 1)) : new Date();\nlet h = 5381; for (let i = 0; i < chatId.length; i++) h = ((h << 5) + h + chatId.charCodeAt(i)) | 0;\nreturn [{ json: {\n  canal: 'whatsapp', source: 'WhatsApp - groupe ' + (h >>> 0).toString(36).slice(0, 5), ministere: 'Communauté',\n  titre: texte.slice(0, 120), texte, url: '', date: isNaN(d) ? new Date().toISOString() : d.toISOString(),\n} }];\n"
+      },
+      "id": "1b4a1583-8a0f-4daf-a4ae-28652d093dc2",
+      "name": "Normaliser WhatsApp",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Déduplication + classification par domaine + stockage (base interne du workflow)\nconst sd = $getWorkflowStaticData('global');\nsd.seen = sd.seen || {};\nsd.items = sd.items || [];\n\nconst norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nconst hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };\n\n// Mots-clés (sans accents). Modifiez librement : c'est le \"cerveau\" de la classification v1.\nconst DOMAINES = {\n  sante: ['sante', 'hopital', 'chu ', 'csps', 'medecin', 'medicament', 'vaccin', 'paludisme', 'epidemie', 'cancer', 'diabete', 'sida', 'maternelle', 'infirmier', 'pharmac', 'dispensaire', 'nutrition', 'hygiene'],\n  education: ['education', 'ecole', 'eleve', 'enseign', 'universit', 'etudiant', 'bourse', 'examen', 'bac ', 'bepc', 'cep ', 'rentree', 'concours', 'formation', 'alphabetisation', 'recherche scientifique', 'academique', 'campus faso', 'bachelier', 'licence', 'master', 'orientation', 'universite', 'ujkz', 'unb ', 'unz ', 'udoc', 'ecole'],\n  agriculture: ['agricol', 'agricultur', 'recolte', 'campagne agropastorale', 'elevage', 'eleveur', 'irrigu', 'semence', 'engrais', 'cereale', 'mais ', 'riz ', 'peche', 'halieutique', 'pisciculture', 'barrage', 'production alimentaire', 'souverainete alimentaire', 'foret'],\n  emploi: ['emploi', 'recrutement', 'offre d\\'emploi', 'stage', 'chomage', 'insertion professionnelle', 'fonction publique', 'concours de la fonction', 'main-d\\'oeuvre', 'travail temporaire', 'metier', 'jeunesse entrepren', 'auto-emploi'],\n  securite: ['securite', 'terroris', 'arme', 'defense', 'militaire', 'police', 'gendarmerie', 'vdp', 'sapeurs', 'protection civile', 'routiere', 'attaque', 'patriotique', 'frontiere'],\n  justice: ['justice', 'tribunal', 'magistrat', 'juridique', 'judiciaire', 'prison', 'penitentiaire', 'droits humains', 'avocat', 'greffe', 'casier judiciaire'],\n  economie: ['economie', 'finance', 'budget', 'impot', 'douane', 'fiscal', 'tresor', 'marche public', 'marches publics', 'appel d\\'offres', 'commerce', 'industri', 'investissement', 'banque', 'fcfa', 'milliard', 'entreprise', 'artisanat', 'exportation', 'prix '],\n  energie_mines: ['energie', 'electricite', 'sonabel', 'solaire', 'mine ', 'minier', 'mines', 'or ', 'orpaill', 'carriere', 'hydrocarbure', 'carburant', 'gasoil', 'raffinerie', 'gaz '],\n  infrastructures: ['route', 'bitumage', 'pont ', 'chantier', 'construction', 'urbanisme', 'logement', 'transport', 'aviation', 'aeroport', 'rail', 'chemin de fer', 'eau potable', 'assainissement', 'hydraulique', 'forage', 'tricycle', 'sotraco'],\n  numerique: ['numerique', 'digital', 'internet', 'telecom', 'communication electronique', 'plateforme', 'identifiant unique', 'cyber', 'intelligence artificielle', 'fasosign', 'dematerialis', 'poste'],\n  culture_sport: ['culture', 'sport', 'fespaco', 'siao', 'festival', 'tourisme', 'patrimoine', 'musee', 'cinema', 'etalons', 'football', 'artiste', 'tour du faso', 'cyclisme'],\n  administration: ['conseil des ministres', 'decret', 'arrete', 'gouverneur', 'collectivite', 'etat civil', 'commune', 'region', 'nomination', 'journal officiel', 'serviteurs du peuple', 'reforme', 'administration', 'carte nationale', 'cnib', 'passeport', 'demarche', 'procedure', 'fiche pratique', 'guichet', 'service public', 'acte de naissance', 'legalis'],\n  social: ['solidarite', 'famille', 'action humanitaire', 'deplaces', 'femme', 'enfant', 'handicap', 'protection sociale', 'cnss', 'pension', 'retraite', 'allocation', 'refugie', 'rapatrie'],\n  diplomatie: ['diplomat', 'ambassad', 'cooperation', 'aes ', 'confederation', 'cedeao', 'onu ', 'burkinabe de l\\'exterieur', 'diaspora', 'visa', 'sommet', 'bilateral'],\n};\n\nfunction classify(text, hint) {\n  const t = ' ' + norm(text) + ' ';\n  let best = null, bestScore = 0;\n  for (const [dom, kws] of Object.entries(DOMAINES)) {\n    let s = 0; for (const k of kws) if (t.includes(k)) s++;\n    if (hint === dom) s += 0.5;           // la source sert seulement d'indice (départage les égalités)\n    if (s > bestScore) { best = dom; bestScore = s; }\n  }\n  return { domaine: bestScore >= 1 ? best : (hint || 'autre'), score: bestScore };\n}\n\nconst nowIso = new Date().toISOString();\nconst fresh = [];\nfor (const it of $input.all()) {\n  const j = it.json || {};\n  const titre = (j.titre || '').trim();\n  if (!titre) continue;\n  const idU = j.url ? 'u' + hash(norm(j.url)) : null;\n  const idT = 't' + hash(norm(titre).slice(0, 200));\n  if ((idU && sd.seen[idU]) || sd.seen[idT]) continue;       // déjà vu\n  if (idU) sd.seen[idU] = 1;\n  sd.seen[idT] = 1;\n\n  const cl = classify(titre + ' ' + (j.texte || ''), j.domaine_source);\n  const rec = {\n    id: idT, domaine: cl.domaine, score: cl.score, canal: j.canal || 'site',\n    source: j.source || '', ministere: j.ministere || '',\n    titre: titre.slice(0, 200), resume: (j.texte || '').slice(0, 400),\n    url: j.url || '', date: j.date || nowIso, collecte: nowIso,\n  };\n  fresh.push(rec);\n}\nsd.items = fresh.concat(sd.items).slice(0, 1500);            // on garde les 1500 plus récents\nconst keys = Object.keys(sd.seen);\nif (keys.length > 8000) keys.slice(0, 2000).forEach(k => delete sd.seen[k]);\nreturn fresh.map(r => ({ json: r }));\n"
+      },
+      "id": "878ed756-128d-438d-bfd7-7b0d9c620c9f",
+      "name": "Dédoublonner et classer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "services",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "9d2f1b8f-7c1b-400e-9913-27ce786400d3",
+      "name": "API : GET /services",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1300
+      ],
+      "webhookId": "7cbcc18f-8cdf-4fc9-9a2c-81599e99895f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Annuaire des services, démarches et établissements. UNIQUEMENT des éléments confirmés par une source citée.\n// verifie: \"oui\" = confirmé par au moins une publication officielle ou de presse datée ; \"a_confirmer\" = source ancienne/indirecte.\nconst A = [\n  // ---- Démarches et services en ligne ----\n  { categorie: 'demarches', nom: 'DGMEC - Actes d\\'état civil en ligne', url: 'https://services-etatcivil.gov.bf', verifie: 'oui',\n    description: \"Plateforme officielle de demande d'extrait ou de copie d'acte de naissance en ligne (DGMEC).\",\n    source: 'services-etatcivil.gov.bf' },\n  { categorie: 'demarches', nom: 'Portail national Service Public', url: 'https://www.service-public.gov.bf', verifie: 'oui',\n    description: \"Guichet unique des démarches administratives, lancé le 5 mai 2026 : 95 procédures dématérialisées, 1 672 fiches pratiques, 183 institutions (état civil, justice, fiscalité, création d'entreprise...). Les fiches du portail détaillent les étapes de chaque démarche.\",\n    source: 'AfriqueITNews, 7 mai 2026 ; Afrique Sur 7' },\n  { categorie: 'demarches', nom: \"Demandes d'audience en ligne (Primature)\", url: 'https://audience.primature.gov.bf', verifie: 'oui',\n    description: \"Plateforme pour demander une audience à la Primature sans se déplacer.\", source: 'SIG, gouvernement.gov.bf' },\n  { categorie: 'demarches', nom: 'Journal officiel du Burkina Faso (JOBF)', url: 'https://www.jobf.gov.bf', verifie: 'oui',\n    description: \"Plateforme de publication et de consultation des textes officiels, accessible sur téléphone.\", source: 'allAfrica / Sidwaya, 9 déc. 2025 ; SIG' },\n  { categorie: 'demarches', nom: 'Résultats des examens (CEP 2026)', url: 'https://www.resultats.examens.gov.bf', verifie: 'oui',\n    description: \"Consultation en ligne des résultats avec le numéro de PV, la date de naissance et la session.\", source: 'Annonce du MEBAPLN, 13 juin 2026' },\n  { categorie: 'demarches', nom: 'Trésor public : plateformes Lanaya et e-BDT', url: '', verifie: 'oui',\n    description: \"Deux plateformes mises en service début avril 2026 pour moderniser les opérations financières et simplifier les démarches. Adresse à compléter.\", source: 'allAfrica, 6 avril 2026' },\n  { categorie: 'demarches', nom: 'Ministère de la Santé : e-AGRÉMENT-MS', url: '', verifie: 'oui',\n    description: \"Portail de dématérialisation des procédures d'agrément du secteur de la santé (lancé le 7 août 2026). Adresse à compléter.\", source: 'allAfrica, 10 août 2026' },\n  { categorie: 'demarches', nom: 'Guide eRegulations des procédures', url: 'https://burkinafaso.eregulations.org', verifie: 'a_confirmer',\n    description: \"Guide en ligne des procédures (surtout entreprises). Adresse issue d'un document de 2018.\", source: 'Fiche Pays DG Trésor, 2018' },\n\n  // ---- Enseignement supérieur ----\n  { categorie: 'enseignement_superieur', nom: 'Ministère de l\\'Enseignement supérieur (MESRI)', url: 'https://www.mesrsi.gov.bf', verifie: 'oui',\n    description: \"Site du ministère. Il héberge la « Carte universitaire du Burkina Faso » (juillet 2025).\", source: 'Arrêté 2025-246, mesrsi.gov.bf' },\n  { categorie: 'enseignement_superieur', nom: 'Carte universitaire du Burkina Faso (PDF)', url: 'https://www.mesrsi.gov.bf/fileadmin/user_upload/storage/fichiers/Arre__te___2025-246_Carte_universitaire_annexe.pdf', verifie: 'oui',\n    description: \"Document officiel listant les universités et filières par région.\", source: 'MESRI, juillet 2025' },\n  { categorie: 'enseignement_superieur', nom: 'Campus Faso', url: 'https://campusfaso.bf', verifie: 'oui',\n    description: \"Plateforme qui publie les communiqués et dossiers de candidature d'établissements publics ; le ministre a annoncé son intégration dans le suivi des universités (conférence de presse du 7 sept. 2026).\", source: 'campusfaso.bf ; allAfrica, 8 sept. 2026' },\n  { categorie: 'universites', nom: 'Université Joseph Ki-Zerbo (UJKZ) - Ouagadougou', url: 'https://www.ujkz.bf', verifie: 'a_confirmer',\n    description: \"Plus de 15 000 nouveaux bacheliers accueillis à la rentrée d'octobre 2025. Président installé le 28 janvier 2026 : Pr Antoine Béré.\", source: 'allAfrica, 13 oct. 2025 et 30 janv. 2026 ; WHED pour le site' },\n  { categorie: 'universites', nom: 'Université Nazi Boni (UNB) - Bobo-Dioulasso', url: 'https://www.univ-bobo.gov.bf/accueil', verifie: 'a_confirmer',\n    description: \"Un complexe d'amphithéâtres y a été inauguré par le Président du Faso (septembre 2026).\", source: 'allAfrica, 14 sept. 2026 ; IRD pour le site' },\n  { categorie: 'universites', nom: 'Université Norbert Zongo (UNZ) - Koudougou', url: '', verifie: 'a_confirmer',\n    description: \"Université publique citée dans la Carte universitaire 2025. Site à compléter.\", source: 'MESRI, carte universitaire 2025' },\n  { categorie: 'universites', nom: 'Université Daniel Ouezzin Coulibaly (UDOC) - Dédougou', url: '', verifie: 'oui',\n    description: \"Une crèche universitaire y a été inaugurée le 13 juin 2026. Site à compléter.\", source: 'allAfrica, 18 juin 2026' },\n  { categorie: 'universites', nom: 'Université Thomas Sankara (ex-Ouaga II)', url: '', verifie: 'a_confirmer',\n    description: \"Université publique de Ouagadougou. Site à compléter.\", source: 'Presse spécialisée, non officielle : à confirmer auprès du MESRI' },\n\n  // ---- Enseignement de base et secondaire ----\n  { categorie: 'ecoles', nom: 'Ministère de l\\'Enseignement de base (MEBAPLN)', url: '', verifie: 'a_confirmer',\n    description: \"Adresse officielle du site à confirmer. Les annonces importantes (examens, rentrée, réformes) sont relayées par gouvernement.gov.bf et collectées par ce workflow.\", source: 'SIG' },\n];\nconst q = ($input.first().json.query) || {};\nlet r = A;\nif (q.categorie) r = r.filter(x => x.categorie === q.categorie);\nreturn [{ json: { total: r.length, categories: [...new Set(A.map(x => x.categorie))], items: r } }];\n"
+      },
+      "id": "14e89e1a-d82d-4ccc-ad4b-cfcc9f24337d",
+      "name": "Annuaire services",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "cd407eed-7e63-42ae-9455-d35a3521dc5c",
+      "name": "Répondre services",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        540,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "infos",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "0f99ee47-d2b0-428f-9dd4-955b18df381e",
+      "name": "API : GET /infos",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1000
+      ],
+      "webhookId": "ba595c69-b870-46ee-9c68-8cccebed361f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// API publique : GET /webhook/infos?domaine=sante&q=concours&canal=site&limit=50\nconst sd = $getWorkflowStaticData('global');\nconst all = sd.items || [];\nconst q = ($input.first().json.query) || {};\nconst norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nlet items = all;\nif (q.domaine) items = items.filter(i => i.domaine === q.domaine);\nif (q.canal) items = items.filter(i => i.canal === q.canal);\nif (q.q) { const n = norm(q.q); items = items.filter(i => norm(i.titre + ' ' + i.resume).includes(n)); }\nconst limit = Math.min(parseInt(q.limit, 10) || 50, 200);\nconst domaines = {}; all.forEach(i => { domaines[i.domaine] = (domaines[i.domaine] || 0) + 1; });\nreturn [{ json: { total: items.length, domaines, items: items.slice(0, limit) } }];\n"
+      },
+      "id": "d5a93dde-cea9-4353-9d2a-dee019fbf2f7",
+      "name": "Lire la base",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "e120ff64-6d97-4bc6-8203-661629366daa",
+      "name": "Répondre",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        540,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Sites des ministères\nLa liste est dans le nœud **Sources** (modifiable).\nLe portail gouvernement.gov.bf agrège déjà les actualités de tous les départements : c'est la base. Les sites marqués `verifier: true` sont à confirmer.",
+        "width": 520,
+        "height": 190
+      },
+      "id": "745274f4-7c8f-440c-9fc2-d50b69ca794f",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        250,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Facebook (désactivé)\nActivez le nœud, remplacez VOTRE_TOKEN_APIFY et les URL des groupes. Vérifiez les champs d'entrée de l'acteur dans la console Apify.\nLe nœud suivant ne garde aucun nom d'auteur.",
+        "width": 520,
+        "height": 170
+      },
+      "id": "e7b2dd35-b620-4b7b-b0ab-781ba07112d5",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        250,
+        570
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. WhatsApp\nInstaller WAHA (ou Evolution API) avec un numéro DÉDIÉ, rejoindre les groupes, puis régler le webhook sur :\n`https://VOTRE-N8N/webhook/whatsapp-entrant` (événement *message*).\nSeuls les groupes sont lus ; numéros et noms sont jetés.",
+        "width": 560,
+        "height": 190
+      },
+      "id": "4fffaa7c-762c-439d-ab3e-39b3e5a88d17",
+      "name": "Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -30,
+        830
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Résultat\nBase interne du workflow (1500 derniers éléments). Une fois le workflow **activé**, lisez-la sur :\n`https://VOTRE-N8N/webhook/infos?domaine=sante&q=concours&limit=20`\nAnnuaire (démarches, universités, écoles) : `/webhook/services?categorie=universites` (démarches, enseignement_superieur, universites, ecoles).\nDomaines : sante, education, agriculture, emploi, securite, justice, economie, energie_mines, infrastructures, numerique, culture_sport, administration, social, diplomatie, autre.",
+        "width": 620,
+        "height": 250
+      },
+      "id": "e0df9890-67a3-4c61-976b-dfb3afd7d169",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -30,
+        1130
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "veille-refresh",
+        "options": {}
+      },
+      "id": "a1b2c3d4-1111-4222-8333-444455556666",
+      "name": "API : POST /veille-refresh",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        480
+      ],
+      "webhookId": "a1b2c3d4-1111-4222-8333-444455556666"
+    }
+  ],
+  "connections": {
+    "Toutes les 3 heures": {
+      "main": [
+        [
+          {
+            "node": "Sources",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Groupes Facebook (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lancer maintenant (test)": {
+      "main": [
+        [
+          {
+            "node": "Sources",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Groupes Facebook (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sources": {
+      "main": [
+        [
+          {
+            "node": "Télécharger les pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Télécharger les pages": {
+      "main": [
+        [
+          {
+            "node": "Normaliser les articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser les articles": {
+      "main": [
+        [
+          {
+            "node": "Dédoublonner et classer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groupes Facebook (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Normaliser Facebook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser Facebook": {
+      "main": [
+        [
+          {
+            "node": "Dédoublonner et classer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Normaliser WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Dédoublonner et classer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API : GET /services": {
+      "main": [
+        [
+          {
+            "node": "Annuaire services",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Annuaire services": {
+      "main": [
+        [
+          {
+            "node": "Répondre services",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API : GET /infos": {
+      "main": [
+        [
+          {
+            "node": "Lire la base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire la base": {
+      "main": [
+        [
+          {
+            "node": "Répondre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API : POST /veille-refresh": {
+      "main": [
+        [
+          {
+            "node": "Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "id": "VeilleInfosBF001"
+}

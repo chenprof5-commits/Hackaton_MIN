@@ -43,6 +43,7 @@ VERSION_SERVICE = "1.0.0"
 CLE_IA_ATTENDUE = os.environ.get("CLE_API_IA", "")
 
 STATUTS_CONTENU = ("demo", "approuve")
+STATUTS_PROPOSITION = ("demo", "approuve", "a_valider")
 
 
 # --------------------------------------------------------------------------
@@ -105,7 +106,8 @@ def controler_manifeste(manifeste, exige_approuve=False):
             problemes.append("demarche.%s manquant" % champ)
 
     statut = manifeste.get("statut")
-    if statut and statut not in STATUTS_CONTENU:
+    autorises = STATUTS_CONTENU if exige_approuve else STATUTS_PROPOSITION
+    if statut and statut not in autorises:
         problemes.append("Statut non autorise : %s" % statut)
     if exige_approuve and statut != "approuve":
         problemes.append("Le contenu doit etre approuve pour etre publie "
@@ -351,6 +353,8 @@ class Gestionnaire(BaseHTTPRequestHandler):
                 "erreur": "La proposition ne contient pas de manifeste.",
             })
 
+        manifeste = dict(manifeste)
+        manifeste["statut"] = "approuve"
         problemes = controler_manifeste(manifeste, exige_approuve=True)
         if problemes:
             return self._repondre(422, {
@@ -358,8 +362,6 @@ class Gestionnaire(BaseHTTPRequestHandler):
                 "details": problemes,
             })
 
-        manifeste = dict(manifeste)
-        manifeste["statut"] = "approuve"
         manifeste["contentVersion"] = version_incrementee(manifeste.get("contentVersion", "0"))
         manifeste["dateValidation"] = maintenant()[:10]
         fichier = "%s.json" % (manifeste.get("demarche", {}).get("id") or identifiant)

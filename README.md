@@ -32,7 +32,12 @@ Le contenu métier est repris du **portail officiel du Gouvernement** (`service-
 python -m venv .venv
 .venv\Scripts\pip install torch transformers accelerate numpy scipy pandas imageio-ffmpeg requests
 
-# 2. Interface de chat (type WhatsApp)
+# 2. Lancement complet (veille n8n + back-end contenu + application mobile chatbot)
+python lancer_tout.py
+#    puis ouvrir http://localhost:8765/ (interface mobile PWA)
+#    n8n : http://localhost:5678/ | back-end contenu : http://localhost:8080/api/sante
+
+# 2 bis. Interface de chat seule (avec modeles vocaux locaux)
 .venv\Scripts\python.exe serveur_whatsapp.py
 #    puis ouvrir http://localhost:8765/
 
