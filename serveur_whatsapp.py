@@ -420,6 +420,8 @@ PAGE = r"""<!DOCTYPE html>
     <div id="suggestions">
       <button class="chip" data-q="Je veux déclarer la naissance de mon enfant">Déclarer naissance</button>
       <button class="chip" data-q="Comment obtenir une copie d'acte de naissance ?">Copie d'acte</button>
+      <button class="chip" data-q="Quelles sont les dernières infos du journal télévisé ?">Journal Télévisé (RTB)</button>
+      <button class="chip" data-q="Quelles sont les dernières actualités sur Sidwaya ?">Actus Sidwaya</button>
       <button class="chip" data-q="Quelles sont les dernières infos sur la santé ?">Actus Santé</button>
       <button class="chip" data-q="Comment candidater sur Campus Faso ?">Campus Faso</button>
       <button class="chip" data-q="Quoi de neuf au conseil des ministres ?">Conseil des ministres</button>
@@ -444,15 +446,17 @@ PAGE = r"""<!DOCTYPE html>
         <button class="btn-actu" id="btn-refresh">Actualiser n8n</button>
       </div>
       <div class="chips-scroll" id="veille-domaines">
-        <button class="chip active" data-dom="">Tous</button>
-        <button class="chip" data-dom="administration">Administration</button>
-        <button class="chip" data-dom="sante">Santé</button>
-        <button class="chip" data-dom="education">Éducation</button>
-        <button class="chip" data-dom="economie">Économie</button>
-        <button class="chip" data-dom="justice">Justice</button>
-        <button class="chip" data-dom="numerique">Numérique</button>
-        <button class="chip" data-dom="agriculture">Agriculture</button>
-        <button class="chip" data-dom="securite">Sécurité</button>
+        <button class="chip active" data-dom="" data-canal="">Tous</button>
+        <button class="chip" data-dom="" data-canal="tv">📺 Journal TV</button>
+        <button class="chip" data-dom="" data-canal="presse">📰 Presse</button>
+        <button class="chip" data-dom="administration" data-canal="">Administration</button>
+        <button class="chip" data-dom="sante" data-canal="">Santé</button>
+        <button class="chip" data-dom="education" data-canal="">Éducation</button>
+        <button class="chip" data-dom="economie" data-canal="">Économie</button>
+        <button class="chip" data-dom="justice" data-canal="">Justice</button>
+        <button class="chip" data-dom="numerique" data-canal="">Numérique</button>
+        <button class="chip" data-dom="agriculture" data-canal="">Agriculture</button>
+        <button class="chip" data-dom="securite" data-canal="">Sécurité</button>
       </div>
     </div>
     <div class="liste-cartes" id="liste-veille"></div>
@@ -697,6 +701,7 @@ function afficherReponse(data) {
 
 // ---------- Veille ministeres
 let domCourant = '';
+let canalCourant = '';
 const veilleQ = document.getElementById('veille-q');
 const listeVeille = document.getElementById('liste-veille');
 
@@ -704,7 +709,8 @@ document.querySelectorAll('#veille-domaines .chip').forEach(ch => {
   ch.addEventListener('click', () => {
     document.querySelectorAll('#veille-domaines .chip').forEach(x => x.classList.remove('active'));
     ch.classList.add('active');
-    domCourant = ch.dataset.dom;
+    domCourant = ch.dataset.dom || '';
+    canalCourant = ch.dataset.canal || '';
     chargerVeille();
   });
 });
@@ -731,6 +737,7 @@ async function chargerVeille() {
   listeVeille.innerHTML = '<div class="vide">Chargement des actualités...</div>';
   const params = new URLSearchParams({limit: '60'});
   if (domCourant) params.set('domaine', domCourant);
+  if (canalCourant) params.set('canal', canalCourant);
   if (veilleQ.value.trim()) params.set('q', veilleQ.value.trim());
   try {
     const data = await (await fetch('/api/infos?' + params.toString())).json();

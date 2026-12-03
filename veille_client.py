@@ -355,18 +355,30 @@ def rechercher_reponse_veille(question: str) -> dict[str, Any]:
             services_scores.append((score, srv))
     services_scores.sort(key=lambda x: x[0], reverse=True)
 
-    # 2. Scorer les articles / communiqués (/webhook/infos)
+    # 2. Scorer les articles / communiqués / JT (/webhook/infos)
     infos_scores: list[tuple[float, dict[str, Any]]] = []
-    demande_actus = any(k in norm_q for k in ("actualite", "actualites", "actu", "nouvelle", "nouvelles", "dernier", "derniere", "dernieres", "derniers", "veille", "quoi de neuf", "communique", "conseil des ministres"))
+    demande_jt = any(k in norm_q for k in ("journal televise", "jt", "rtb", "television", "telejournal", "13h", "20h", "19h"))
+    demande_presse = any(k in norm_q for k in ("sidwaya", "aib", "lefaso", "burkina24", "presse", "media", "medias"))
+    demande_actus = demande_jt or demande_presse or any(k in norm_q for k in ("actualite", "actualites", "actu", "nouvelle", "nouvelles", "dernier", "derniere", "dernieres", "derniers", "veille", "quoi de neuf", "communique", "conseil des ministres"))
+
     for item in infos_data.get("items", []):
         titre_n = normaliser_texte(item.get("titre", ""))
+        src_n = normaliser_texte(item.get("source", ""))
         blob = normaliser_texte(f"{item.get('titre', '')} {item.get('resume', '')} {item.get('source', '')} {item.get('ministere', '')}")
         score = 0.0
         for t in tokens:
             if t in titre_n:
                 score += 3.0
+            elif t in src_n:
+                score += 2.5
             elif t in blob:
                 score += 1.5
+        if demande_jt and item.get("canal") == "tv":
+            score += 4.0
+            if "jt" in titre_n:
+                score += 2.0
+        if demande_presse and item.get("canal") == "presse":
+            score += 3.0
         if domaine and item.get("domaine") == domaine:
             score += 2.0 if demande_actus or tokens else 3.0
         if demande_actus and not domaine and not tokens:
@@ -378,9 +390,14 @@ def rechercher_reponse_veille(question: str) -> dict[str, Any]:
     top_services = [s for _, s in services_scores[:3]]
     top_infos = [i for _, i in infos_scores[:4]]
 
-    # Si l'utilisateur demande explicitement les actualités générales sans mot-clé précis
+    # Si l'utilisateur demande explicitement les actualités générales / JT sans mot-clé précis
     if not top_infos and not top_services and (demande_actus or domaine):
-        fallback = [i for i in infos_data.get("items", []) if (not domaine or i.get("domaine") == domaine)][:4]
+        fallback = [
+            i for i in infos_data.get("items", [])
+            if (not demande_jt or i.get("canal") == "tv")
+            and (not demande_presse or i.get("canal") == "presse")
+            and (not domaine or i.get("domaine") == domaine)
+        ][:4]
         top_infos = fallback
 
     if not top_services and not top_infos and not contenus_scores:
@@ -448,8 +465,15 @@ def rechercher_reponse_veille(question: str) -> dict[str, Any]:
         demarche = "veille_services"
     else:
         dom_aff = LABELS_DOMAINES.get(domaine or top_infos[0].get("domaine", "autre"), "Veille ministères")
-        label = f"Veille ministères · {dom_aff}"
-        lignes.append(f"Voici les informations les plus récentes recueillies sur les canaux officiels ({dom_aff}) :")
+        if demande_jt:
+            label = "Journal Télévisé & Vidéos · RTB / AIB"
+            lignes.append("Voici les dernières éditions du Journal Télévisé et reportages TV :")
+        elif demande_presse:
+            label = "Presse nationale · Sidwaya, AIB, Lefaso, Burkina24"
+            lignes.append("Voici les dernières actualités de la presse nationale :")
+        else:
+            label = f"Veille ministères · {dom_aff}"
+            lignes.append(f"Voici les informations les plus récentes recueillies sur les canaux officiels ({dom_aff}) :")
         for inf in top_infos:
             date_txt = (inf.get("date") or "")[:10]
             resume = (inf.get("resume") or "").strip()
@@ -505,6 +529,8 @@ def generer_propositions_depuis_veille(pousser: bool = False) -> dict[str, Any]:
 
     propositions = []
     for item in infos:
+        if item.get("canal") not in ("site", "service", "enseignement"):
+            continue
         blob = normaliser_texte(f"{item.get('titre', '')} {item.get('resume', '')} {item.get('source', '')}")
         if not any(m in blob for m in mots_demarches):
             continue
